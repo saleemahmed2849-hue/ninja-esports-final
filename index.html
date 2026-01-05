@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ninja Esports v7 Pro</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@400;700;800&display=swap');
+        :root { --gold: #ffcc00; --dark: #0a0a0a; --card: #151515; --red: #ff3333; }
+        body { margin: 0; background: var(--dark); color: #fff; font-family: 'Oxanium', sans-serif; padding-bottom: 80px; }
+
+        /* SPLASH */
+        #splash { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .loader { width: 45px; height: 45px; border: 5px solid #222; border-top-color: var(--gold); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* SCREENS */
+        .screen { position: fixed; inset: 0; background: var(--dark); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 5000; padding: 20px; }
+        .active { display: flex; }
+        .input-box { width: 100%; padding: 15px; margin: 8px 0; background: #1a1a1a; border: 1px solid #333; color: #fff; border-radius: 8px; box-sizing: border-box; outline: none; border-left: 3px solid var(--gold); }
+        .btn-gold { width: 100%; padding: 15px; background: linear-gradient(180deg, #ffdb4d, #ffcc00); color: #000; border: none; border-radius: 8px; font-weight: 800; text-transform: uppercase; cursor: pointer; margin-top: 10px; }
+
+        /* HEADER */
+        .header { background: #111; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gold); position: sticky; top: 0; z-index: 100; }
+        
+        /* HOME CARDS */
+        .mode-card { width: 92%; height: 110px; margin: 25px auto; border-radius: 15px; display: flex; align-items: center; justify-content: center; border: 1px solid #333; cursor: pointer; background: linear-gradient(45deg, #1a1a1a, #252525); box-shadow: 0 4px 15px rgba(0,0,0,0.5); transition: 0.3s; }
+        .mode-card:active { transform: scale(0.95); border-color: var(--gold); }
+        .mode-card h2 { margin: 0; font-size: 24px; font-weight: 800; color: var(--gold); letter-spacing: 1px; }
+
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: #111; display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #222; z-index: 1000; }
+        .nav-item { text-align: center; color: #666; font-size: 10px; cursor: pointer; }
+        .nav-item.active { color: var(--gold); }
+
+        .page { display: none; padding: 20px; }
+        #admin { position: fixed; inset: 0; background: #000; z-index: 11000; display: none; padding: 20px; overflow-y: auto; }
+        .admin-sec { background: #111; padding: 15px; border-radius: 10px; border: 1px solid #222; margin-bottom: 20px; }
+        
+        .user-item { background: #1a1a1a; padding: 10px; border-radius: 5px; margin-bottom: 5px; display: flex; justify-content: space-between; border: 1px solid #333; font-size: 13px; align-items: center;}
+        .room-box { background: #002200; border: 1px solid #00ff00; color: #00ff00; padding: 12px; border-radius: 5px; margin-top: 10px; font-weight: bold; text-align: center; border-left: 5px solid #00ff00; }
+        .room-locked { background: #221100; border: 1px solid #ff9900; color: #ff9900; padding: 12px; border-radius: 5px; margin-top: 10px; font-size: 12px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="splash">
+        <div class="loader"></div>
+        <div style="margin-top:20px; color:var(--gold); font-weight:700;">NINJA ESPORTS</div>
+    </div>
+
+    <div id="auth-page" class="screen">
+        <h2 id="auth-title" style="color:var(--gold)">NINJA REGISTER</h2>
+        <div style="width:100%">
+            <input type="text" id="auth-user" class="input-box" placeholder="Username">
+            <input type="password" id="auth-pass" class="input-box" placeholder="Password">
+            <button class="btn-gold" id="auth-btn" onclick="handleAuth()">Create Account</button>
+            <p id="toggle-text" style="text-align:center; margin-top:20px; font-size:14px; color:#aaa;">
+                Already a member? <span onclick="toggleAuth()" style="color:var(--gold); cursor:pointer; font-weight:bold; text-decoration: underline;">(Login)</span>
+            </p>
+        </div>
+    </div>
+
+    <div id="main-app" style="display:none;">
+        <div class="header">
+            <div id="admin-trigger" onclick="tapAdmin()" style="font-weight:800; font-size:20px;">NINJA <span style="color:var(--gold)">ESPORTS</span></div>
+            <div style="font-weight:700; background: #222; padding: 6px 16px; border-radius: 20px; border: 1px solid var(--gold);">💎 <span id="top-coins">0</span></div>
+        </div>
+
+        <div id="page-home" class="page" style="display:block;">
+            <div class="mode-card" onclick="openMode('BR SOLO')"><h2>BR SOLO</h2></div>
+            <div class="mode-card" onclick="openMode('CS 2V2')"><h2>CS 2V2</h2></div>
+            <div class="mode-card" onclick="openMode('LONE WOLF 2V2')"><h2>LONE WOLF 2V2</h2></div>
+        </div>
+
+        <div id="page-wallet" class="page">
+            <div style="background: var(--card); padding: 30px; border-radius: 15px; text-align: center; border: 1px solid var(--gold);">
+                <h1 style="color:var(--gold); font-size: 40px; margin: 10px 0;">💎 <span class="coin-val">0</span></h1>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-gold" style="flex:1" onclick="showWalletUI('deposit')">Deposit</button>
+                    <button class="btn-gold" style="flex:1" onclick="showWalletUI('withdraw')">Withdraw</button>
+                </div>
+            </div>
+            <div id="wallet-actions" style="margin-top:20px; display:none; background:#111; padding:20px; border-radius:10px; text-align: center; border: 1px solid #333;">
+                <p id="wallet-text" style="font-size: 15px; margin-bottom: 15px;"></p>
+                <button class="btn-gold" style="background:#25d366; color:#fff;" onclick="openWhatsApp()">MESSAGE ON WHATSAPP</button>
+            </div>
+        </div>
+
+        <div id="page-profile" class="page">
+            <div style="background: var(--card); padding: 25px; border-radius: 15px; text-align: center; border: 1px solid var(--gold);">
+                <h2 id="profile-name" style="color:var(--gold); margin:5px 0 20px 0; font-size:32px; text-transform: uppercase;"></h2>
+                <div style="background: #111; padding: 20px; border-radius: 10px; margin-bottom: 40px; border: 1px solid #333;">
+                    <span style="color:#666">BALANCE</span><br>
+                    <b style="font-size: 28px; color:#fff;">💎 <span class="coin-val">0</span></b>
+                </div>
+                <button class="btn-gold" style="background:var(--red); color:#fff;" onclick="logout()">LOGOUT</button>
+            </div>
+        </div>
+
+        <div id="page-matches" class="page">
+            <div onclick="showPage('home')" style="color:var(--gold); margin-bottom:15px; cursor:pointer;">← BACK</div>
+            <h2 id="current-mode-title"></h2>
+            <div id="match-display"></div>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showPage('home')">🏠<br>HOME</div>
+            <div class="nav-item" onclick="showPage('wallet')">💰<br>WALLET</div>
+            <div class="nav-item" onclick="showPage('profile')">👤<br>PROFILE</div>
+        </div>
+    </div>
+
+    <div id="admin">
+        <h2 style="color:var(--gold)">ADMIN DASHBOARD</h2>
+        <div class="admin-sec">
+            <h4>1. POST MATCH (TOURNAMENT)</h4>
+            <select id="adm-mode" class="input-box">
+                <option value="BR SOLO">BR SOLO</option>
+                <option value="CS 2V2">CS 2V2</option>
+                <option value="LONE WOLF 2V2">LONE WOLF 2V2</option>
+            </select>
+            <input type="number" id="adm-fee" class="input-box" placeholder="Fee">
+            <input type="number" id="adm-prize" class="input-box" placeholder="Prize">
+            <input type="datetime-local" id="adm-time" class="input-box">
+            <input type="text" id="adm-rid" class="input-box" placeholder="Room ID">
+            <input type="text" id="adm-rpass" class="input-box" placeholder="Room Password">
+            <button class="btn-gold" onclick="createMatch()">Publish Match</button>
+            <div id="admin-match-list" style="margin-top:15px;"></div>
+        </div>
+        <div class="admin-sec">
+            <h4>2. COIN MODIFIER</h4>
+            <input type="text" id="adm-user-coin" class="input-box" placeholder="Username">
+            <input type="number" id="adm-amt-coin" class="input-box" placeholder="Amount">
+            <div style="display:flex; gap:10px;">
+                <button class="btn-gold" onclick="modCoins('add')">ADD</button>
+                <button class="btn-gold" style="background:var(--red); color:white;" onclick="modCoins('sub')">DEDUCT</button>
+            </div>
+        </div>
+        <div class="admin-sec">
+            <h4>3. USERS (<span id="user-count">0</span>)</h4>
+            <div id="admin-user-list"></div>
+        </div>
+        <button class="btn-gold" style="background:#333; color:#fff;" onclick="closeAdmin()">Close</button>
+    </div>
+
+    <script>
+        let currentUser = null; 
+        let isLoginMode = false;
+        let adminTaps = 0;
+        
+        let db = JSON.parse(localStorage.getItem('ninja_db_v7') || "[]");
+        let matches = JSON.parse(localStorage.getItem('ninja_mt_v7') || "[]");
+
+        window.onload = function() {
+            setTimeout(() => {
+                document.getElementById('splash').style.display = 'none';
+                let sess = localStorage.getItem('ninja_session');
+                if(sess) {
+                    currentUser = db.find(x => x.u === sess);
+                    if(currentUser) loginOk(); else showAuth();
+                } else showAuth();
+            }, 2000);
+            
+            // Auto refresh status every 30 seconds
+            setInterval(() => {
+                if(document.getElementById('page-matches').style.display === 'block') {
+                    renderMatches(document.getElementById('current-mode-title').innerText);
+                }
+            }, 30000);
+        };
+
+        function showAuth() { document.getElementById('auth-page').classList.add('active'); }
+        function toggleAuth() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-title').innerText = isLoginMode ? "NINJA LOGIN" : "NINJA REGISTER";
+            document.getElementById('auth-btn').innerText = isLoginMode ? "Login Now" : "Create Account";
+        }
+
+        function handleAuth() {
+            let u = document.getElementById('auth-user').value.trim();
+            let p = document.getElementById('auth-pass').value.trim();
+            if(!u || !p) return alert("Empty fields!");
+            let userIndex = db.findIndex(x => x.u === u);
+            if(isLoginMode) {
+                if(userIndex > -1 && db[userIndex].p === p) { currentUser = db[userIndex]; loginOk(); } 
+                else alert("Wrong details!");
+            } else {
+                if(userIndex > -1) return alert("User exists!");
+                let newUser = { u, p, coins: 0, joined: [] };
+                db.push(newUser); saveDB(); alert("Registered!");
+                currentUser = newUser; loginOk();
+            }
+        }
+
+        function loginOk() {
+            localStorage.setItem('ninja_session', currentUser.u);
+            document.getElementById('auth-page').classList.remove('active');
+            document.getElementById('main-app').style.display='block';
+            updateUI();
+        }
+
+        function saveDB() { localStorage.setItem('ninja_db_v7', JSON.stringify(db)); }
+        function updateUI() {
+            document.getElementById('top-coins').innerText = currentUser.coins;
+            document.querySelectorAll('.coin-val').forEach(el => el.innerText = currentUser.coins);
+            document.getElementById('profile-name').innerText = currentUser.u;
+        }
+
+        function showPage(p) {
+            document.querySelectorAll('.page').forEach(pg => pg.style.display='none');
+            document.getElementById('page-'+p).style.display='block';
+            document.querySelectorAll('.nav-item').forEach(ni => ni.classList.remove('active'));
+            updateUI();
+        }
+
+        function openMode(m) {
+            document.getElementById('current-mode-title').innerText = m;
+            showPage('matches'); renderMatches(m);
+        }
+
+        function renderMatches(m) {
+            let d = document.getElementById('match-display');
+            let filtered = matches.filter(x => x.mode === m);
+            d.innerHTML = filtered.length === 0 ? "<p style='text-align:center;color:#888;padding:20px;'>No tournament available</p>" : "";
+            
+            let now = new Date().getTime();
+
+            filtered.forEach(match => {
+                let mTime = new Date(match.time).getTime();
+                let timeDiff = mTime - now;
+                let isJoined = currentUser.joined.includes(match.id);
+                
+                // Status Logic
+                let status = "OPEN";
+                let statusColor = "var(--gold)";
+                if(now >= mTime) { status = "STARTED"; statusColor = "var(--red)"; }
+
+                d.innerHTML += `<div style="background:var(--card); padding:15px; border-radius:10px; margin-bottom:15px; border:1px solid #333;">
+                    <div style="display:flex; justify-content:space-between; color:${statusColor}; font-size:12px; margin-bottom:10px; font-weight:bold;">
+                        <span>● ${status}</span> <span>${new Date(match.time).toLocaleTimeString()}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-around; background:#111; padding:10px; border-radius:8px; margin-bottom:10px;">
+                        <div><small style="color:#666">PRIZE</small><br>Rs ${match.prize}</div>
+                        <div><small style="color:#666">FEE</small><br>💎 ${match.fee}</div>
+                    </div>
+                    
+                    ${isJoined ? (
+                        timeDiff <= 900000 ? // 15 Min = 900,000 ms
+                        `<div class="room-box">ID: ${match.rid} <br> PASS: ${match.rpass} <br> <small style="font-size:10px">Enter in Free Fire now!</small></div>` : 
+                        `<div class="room-locked">Room ID & Pass will reveal 15 min before start</div>`
+                    ) : ''}
+
+                    <button class="btn-gold" style="opacity:${status === 'STARTED' && !isJoined ? '0.5' : '1'}" 
+                        onclick="${isJoined || status === 'STARTED' ? '' : `confirmJoin(${match.id}, ${match.fee})`}">
+                        ${isJoined ? 'ALREADY JOINED' : (status === 'STARTED' ? 'CLOSED' : 'JOIN NOW')}
+                    </button>
+                </div>`;
+            });
+        }
+
+        function confirmJoin(mid, fee) {
+            if(currentUser.coins < fee) return alert("Low balance! Deposit coins first.");
+            currentUser.coins -= fee; 
+            currentUser.joined.push(mid);
+            saveDB(); updateUI(); 
+            alert("You will successfully join the tournament 😇 and the 15 min before the tournament start room password and id will reveal and please enter its in free fire");
+            renderMatches(document.getElementById('current-mode-title').innerText);
+        }
+
+        // Baki purane Functions
+        function showWalletUI(type) {
+            document.getElementById('wallet-actions').style.display = 'block';
+            document.getElementById('wallet-text').innerText = (type === 'deposit' ? 'deposit' : 'withdraw') + ' karne ke liye 03168951240 pe message karen';
+        }
+        function openWhatsApp() { window.location.href = `https://wa.me/923168951240?text=Username: ${currentUser.u}`; }
+        function tapAdmin() { adminTaps++; if(adminTaps === 10) { renderUserList(); renderAdminMatches(); document.getElementById('admin').style.display = 'block'; adminTaps = 0; } }
+        function renderUserList() {
+            let list = document.getElementById('admin-user-list');
+            document.getElementById('user-count').innerText = db.length;
+            list.innerHTML = "";
+            db.forEach((user) => { list.innerHTML += `<div class="user-item"><span>👤 ${user.u}</span><span style="color:var(--gold);">💎 ${user.coins}</span></div>`; });
+        }
+        function modCoins(type) {
+            let u = document.getElementById('adm-user-coin').value.trim();
+            let a = parseInt(document.getElementById('adm-amt-coin').value);
+            let user = db.find(x => x.u === u);
+            if(!user) return alert("User not found!");
+            user.coins = (type === 'add') ? user.coins + a : Math.max(0, user.coins - a);
+            saveDB(); updateUI(); renderUserList(); alert("Done!");
+        }
+        function createMatch() {
+            let m = { 
+                id: Date.now(), mode: document.getElementById('adm-mode').value, 
+                fee: parseInt(document.getElementById('adm-fee').value), prize: document.getElementById('adm-prize').value, 
+                time: document.getElementById('adm-time').value, rid: document.getElementById('adm-rid').value, rpass: document.getElementById('adm-rpass').value
+            };
+            matches.push(m); localStorage.setItem('ninja_mt_v7', JSON.stringify(matches));
+            renderAdminMatches(); alert("Match Published!");
+        }
+        function renderAdminMatches() {
+            let list = document.getElementById('admin-match-list');
+            list.innerHTML = "<h4>Active Matches</h4>";
+            matches.forEach((m, i) => { list.innerHTML += `<div class="user-item"><span>${m.mode}</span><button onclick="delMatch(${i})" style="color:red; background:none; border:none;">DEL</button></div>`; });
+        }
+        function delMatch(i) { matches.splice(i,1); localStorage.setItem('ninja_mt_v7', JSON.stringify(matches)); renderAdminMatches(); }
+        function closeAdmin() { document.getElementById('admin').style.display='none'; }
+        function logout() { localStorage.removeItem('ninja_session'); location.reload(); }
+    </script>
+</body>
+</html>
